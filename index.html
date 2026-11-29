@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camila Nail Studio — Agenda Digital</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Exo 2 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Configuração Opcional e Modo Demonstração -->
+    <script src="config.example.js"></script>
+    <script src="demo-client.js"></script>
+
+    <style>
+        /* Estilos para a fonte Exo 2 e o botão glossy */
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background-color: #fce4ec; /* Fundo rosa claro */
+        }
+        .font-exo {
+            font-family: 'Exo 2', sans-serif;
+        }
+
+        .glossy-button {
+            background: linear-gradient(145deg, #ff80ab, #f8bbd0);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2), 
+                        inset 0 2px 4px rgba(255, 255, 255, 0.7),
+                        inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.4);
+            transition: all 0.3s ease;
+        }
+        .glossy-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3), 
+                        inset 0 2px 4px rgba(255, 255, 255, 0.8),
+                        inset 0 -2px 4px rgba(0, 0, 0, 0.3);
+        }
+        .glossy-button:active {
+            transform: translateY(1px);
+        }
+    </style>
+</head>
+<body class="bg-pink-50 text-gray-800">
+
+    <!-- ========== VISTA DO CLIENTE ========== -->
+    <div id="client-view" class="min-h-screen flex flex-col items-center justify-center p-4 text-center relative">
+        <div id="demo-mode-banner" class="hidden fixed top-4 left-4 z-20 bg-white/90 backdrop-blur border border-pink-300 text-pink-700 text-xs font-semibold px-3 py-1.5 rounded-full shadow flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-pink-500 animate-pulse"></span>
+            <span>Modo Demonstração (dados locais)</span>
+        </div>
+
+        <h1 id="studio-title" class="text-5xl md:text-7xl font-black text-pink-500 font-exo uppercase tracking-wider mb-4" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.1);">Camila Nail Studio</h1>
+        <p id="studio-tagline" class="text-xl text-gray-600 mb-12">Seu momento de beleza e cuidado começa aqui.</p>
+        
+        <button id="open-schedule-modal-btn" class="glossy-button font-exo text-4xl font-bold uppercase tracking-widest py-6 px-16 rounded-full">
+            Agenda
+        </button>
+
+        <div id="client-success-banner" class="hidden mt-8 max-w-md w-full bg-green-100 border border-green-400 text-green-800 px-4 py-3 rounded-xl shadow text-sm space-y-2">
+            <p class="font-bold">Agendamento registrado com sucesso!</p>
+            <p id="client-success-details"></p>
+            <div class="flex items-center justify-center gap-3 pt-1">
+                <a id="client-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" class="inline-block bg-green-600 text-white font-semibold px-4 py-1.5 rounded-lg hover:bg-green-700 transition">Confirmar no WhatsApp</a>
+                <button id="close-client-success-btn" type="button" class="text-green-700 underline text-xs">Fechar aviso</button>
+            </div>
+        </div>
+
+        <button id="go-to-admin-login-btn" class="fixed bottom-4 right-4 bg-gray-700 text-white text-xs py-1 px-3 rounded-full shadow-lg hover:bg-gray-800 transition">
+            Área Administrativa
+        </button>
+    </div>
+
+    <!-- ========== VISTA DE LOGIN DO ADMIN ========== -->
+    <div id="admin-login-view" class="min-h-screen hidden flex-col items-center justify-center p-4 bg-gray-100">
+        <div class="w-full max-w-sm bg-white p-8 rounded-2xl shadow-xl">
+            <h2 class="text-3xl font-bold text-center text-pink-500 mb-4">Acesso Admin</h2>
+            <div id="demo-login-hint" class="hidden bg-pink-50 border border-pink-200 text-pink-800 p-3 rounded-lg mb-5 text-xs space-y-1.5">
+                <p class="font-bold">Modo Demonstração ativo</p>
+                <p>Usuário: <code class="bg-white px-1.5 py-0.5 rounded border">admin</code> | Senha: <code class="bg-white px-1.5 py-0.5 rounded border">demo1234</code></p>
+                <button type="button" id="fill-demo-login-btn" class="text-pink-600 underline font-semibold hover:text-pink-800">Preencher credenciais de demonstração</button>
+            </div>
+            <div id="login-error-message" class="hidden text-red-500 bg-red-100 p-3 rounded-lg mb-4 text-sm"></div>
+            <form id="login-form">
+                <div class="mb-4">
+                    <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Usuário</label>
+                    <input type="text" id="username" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-pink-500 focus:border-pink-500" placeholder="Digite seu usuário" required>
+                </div>
+                <div class="mb-6">
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Senha</label>
+                    <input type="password" id="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-pink-500 focus:border-pink-500" placeholder="Digite sua senha" required>
+                </div>
+                <button type="submit" class="w-full bg-pink-500 text-white py-3 rounded-lg font-bold hover:bg-pink-600 transition-colors">Entrar</button>
+            </form>
+            <button id="back-to-client-view-btn" class="w-full mt-4 bg-gray-200 text-gray-700 py-2 rounded-lg text-sm hover:bg-gray-300 transition">Voltar</button>
+        </div>
+    </div>
+
+    <!-- ========== PAINEL ADMINISTRATIVO ========== -->
+    <div id="admin-panel-view" class="min-h-screen hidden bg-gray-100">
+        <!-- Header -->
+        <header class="bg-white shadow-md p-4 flex flex-wrap gap-3 justify-between items-center sticky top-0 z-10">
+            <div class="flex items-center gap-3">
+                <h1 class="text-2xl font-bold text-pink-500">Painel Administrativo</h1>
+                <span id="admin-demo-badge" class="hidden text-xs font-semibold bg-pink-100 text-pink-700 px-2.5 py-1 rounded-full border border-pink-200">Modo Demo (localStorage)</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="reset-demo-btn" class="hidden bg-pink-100 text-pink-700 py-2 px-3 rounded-lg text-sm font-semibold hover:bg-pink-200 transition">Restaurar Dados Demo</button>
+                <button id="logout-btn" class="bg-red-500 text-white py-2 px-4 rounded-lg font-bold hover:bg-red-600 transition">Sair</button>
+            </div>
+        </header>
+
+        <!-- Mensagem de Próximos Clientes -->
+        <div id="todays-appointments-alert" class="hidden m-4 p-4 bg-blue-100 border-l-4 border-blue-500 text-blue-700 rounded-r-lg relative">
+            <button id="close-alert-btn" class="absolute top-1 right-2 text-xl font-bold">&times;</button>
+            <p class="font-bold mb-2">Próximos Clientes do Dia:</p>
+            <ul id="todays-appointments-list" class="list-disc list-inside text-sm"></ul>
+        </div>
+
+        <!-- Abas de Navegação -->
+        <div class="p-4">
+            <div class="border-b border-gray-200">
+                <nav id="admin-tabs" class="-mb-px flex space-x-8" aria-label="Tabs">
+                    <button data-tab="services" class="admin-tab whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-pink-500 text-pink-600">Serviços</button>
+                    <button data-tab="agenda" class="admin-tab whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">Agenda</button>
+                    <button data-tab="caixa" class="admin-tab whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">Caixa</button>
+                </nav>
+            </div>
+
+            <!-- Conteúdo das Abas -->
+            <div class="mt-8">
+                <!-- Aba Serviços -->
+                <div id="services-tab-content" class="admin-tab-content">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="md:col-span-1 bg-white p-6 rounded-xl shadow-lg">
+                            <h3 id="service-form-title" class="text-xl font-bold mb-4">Adicionar Novo Serviço</h3>
+                            <form id="service-form">
+                                <input type="hidden" id="service-id">
+                                <div class="mb-4">
+                                    <label for="service-name" class="block text-sm font-medium">Nome do Serviço</label>
+                                    <input type="text" id="service-name" class="mt-1 w-full p-2 border rounded-md" required>
+                                </div>
+                                <div class="mb-4">
+                                    <label for="service-duration" class="block text-sm font-medium">Duração (minutos)</label>
+                                    <input type="number" id="service-duration" class="mt-1 w-full p-2 border rounded-md" required>
+                                </div>
+                                <div class="mb-4">
+                                    <label for="service-price" class="block text-sm font-medium">Preço (R$)</label>
+                                    <input type="number" step="0.01" id="service-price" class="mt-1 w-full p-2 border rounded-md" required>
+                                </div>
+                                <button type="submit" class="w-full bg-green-500 text-white py-2 rounded-md font-bold hover:bg-green-600">Salvar Serviço</button>
+                                <button type="button" id="cancel-edit-btn" class="hidden w-full mt-2 bg-gray-400 text-white py-2 rounded-md hover:bg-gray-500">Cancelar Edição</button>
+                            </form>
+                        </div>
+                        <div class="md:col-span-2 bg-white p-6 rounded-xl shadow-lg">
+                            <h3 class="text-xl font-bold mb-4">Lista de Serviços</h3>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Serviço</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Duração</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Preço</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="services-table-body" class="bg-white divide-y divide-gray-200">
+                                        <!-- Linhas de serviço serão injetadas aqui -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aba Agenda -->
+                <div id="agenda-tab-content" class="admin-tab-content hidden">
+                    <div class="bg-white p-6 rounded-xl shadow-lg mb-8">
+                        <h3 class="text-xl font-bold mb-4">Gerir Disponibilidade</h3>
+                        <div class="flex flex-wrap items-end gap-4">
+                            <div>
+                                <label for="availability-date" class="block text-sm font-medium">Selecionar Data</label>
+                                <input type="date" id="availability-date" class="mt-1 p-2 border rounded-md">
+                            </div>
+                            <button id="generate-default-slots-btn" class="bg-purple-500 text-white py-2 px-4 rounded-md font-bold hover:bg-purple-600">Gerar Horários (09h-18h)</button>
+                            <button id="close-day-btn" class="bg-red-500 text-white py-2 px-4 rounded-md font-bold hover:bg-red-600">Fechar Dia Inteiro</button>
+                        </div>
+                        <div class="mt-4 pt-4 border-t">
+                             <h4 class="text-md font-semibold mb-2">Adicionar Horário Específico</h4>
+                             <div class="flex flex-wrap items-end gap-4">
+                                 <div>
+                                    <label for="new-time-slot" class="block text-sm font-medium">Horário</label>
+                                    <input type="time" id="new-time-slot" class="mt-1 p-2 border rounded-md" step="3600">
+                                </div>
+                                <button id="add-slot-btn" class="bg-blue-500 text-white py-2 px-4 rounded-md font-bold hover:bg-blue-600">Adicionar Horário</button>
+                            </div>
+                        </div>
+                        <div id="slots-for-date-container" class="mt-6">
+                            <!-- Slots para a data selecionada aparecerão aqui -->
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-lg">
+                        <h3 class="text-xl font-bold mb-4">Todos os Agendamentos</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Serviço</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Data/Hora</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Cliente</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Telefone</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="appointments-table-body" class="bg-white divide-y divide-gray-200">
+                                    <!-- Agendamentos serão injetados aqui -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aba Caixa -->
+                <div id="caixa-tab-content" class="admin-tab-content hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div id="caixa-dia-card" class="bg-white p-6 rounded-xl shadow-lg cursor-pointer hover:shadow-2xl transition-shadow">
+                            <h4 class="text-lg font-bold text-gray-600">Caixa do Dia</h4>
+                            <p id="caixa-dia-total" class="text-3xl font-black text-green-500 mt-2">R$ 0,00</p>
+                            <p id="caixa-dia-count" class="text-sm text-gray-500">0 serviços</p>
+                        </div>
+                        <div id="caixa-semana-card" class="bg-white p-6 rounded-xl shadow-lg cursor-pointer hover:shadow-2xl transition-shadow">
+                            <h4 class="text-lg font-bold text-gray-600">Caixa da Semana</h4>
+                            <p id="caixa-semana-total" class="text-3xl font-black text-green-500 mt-2">R$ 0,00</p>
+                            <p id="caixa-semana-count" class="text-sm text-gray-500">0 serviços</p>
+                        </div>
+                        <div id="caixa-mes-card" class="bg-white p-6 rounded-xl shadow-lg cursor-pointer hover:shadow-2xl transition-shadow">
+                            <h4 class="text-lg font-bold text-gray-600">Caixa do Mês</h4>
+                            <p id="caixa-mes-total" class="text-3xl font-black text-green-500 mt-2">R$ 0,00</p>
+                            <p id="caixa-mes-count" class="text-sm text-gray-500">0 serviços</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ========== MODAIS ========== -->
+
+    <!-- Modal de Agendamento - Passo 1 (Serviço, Data, Hora) -->
+    <div id="schedule-modal-step1" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white w-full max-w-md p-8 rounded-2xl shadow-2xl">
+            <h2 class="text-2xl font-bold mb-6 text-center text-pink-500">Faça seu Agendamento</h2>
+            <div id="step1-message" class="hidden p-3 rounded-lg mb-4 text-sm"></div>
+            <div class="mb-4">
+                <label for="service-select" class="block text-sm font-medium mb-1">1. Escolha o serviço</label>
+                <select id="service-select" class="w-full p-3 border rounded-md bg-gray-50">
+                    <option value="">Carregando serviços...</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label for="date-select" class="block text-sm font-medium mb-1">2. Escolha a data</label>
+                <input type="date" id="date-select" class="w-full p-3 border rounded-md bg-gray-50">
+            </div>
+            <div class="mb-4">
+                <label for="time-select" class="block text-sm font-medium mb-1">3. Escolha o horário</label>
+                <select id="time-select" class="w-full p-3 border rounded-md bg-gray-50" disabled>
+                    <option>Selecione o serviço e a data</option>
+                </select>
+            </div>
+            <div class="flex gap-4 mt-8">
+                <button id="close-modal1-btn" class="w-1/2 bg-gray-300 text-gray-800 py-3 rounded-lg hover:bg-gray-400 transition">Cancelar</button>
+                <button id="continue-to-step2-btn" class="w-1/2 bg-pink-500 text-white py-3 rounded-lg font-bold hover:bg-pink-600 transition">Continuar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Agendamento - Passo 2 (Confirmação) -->
+    <div id="schedule-modal-step2" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white w-full max-w-md p-8 rounded-2xl shadow-2xl">
+            <h2 class="text-2xl font-bold mb-2 text-center text-pink-500">Confirme seu Agendamento</h2>
+            <div class="bg-pink-50 p-4 rounded-lg text-center mb-6">
+                <p class="font-bold" id="summary-service"></p>
+                <p class="text-lg" id="summary-datetime"></p>
+            </div>
+            <div id="step2-message" class="hidden p-3 rounded-lg mb-4 text-sm"></div>
+            <form id="confirm-form">
+                <div class="mb-4">
+                    <label for="client-name" class="block text-sm font-medium">Seu nome</label>
+                    <input type="text" id="client-name" class="mt-1 w-full p-3 border rounded-md" placeholder="Nome completo" required>
+                </div>
+                <div class="mb-4">
+                    <label for="client-phone" class="block text-sm font-medium">Seu telefone (WhatsApp)</label>
+                    <input type="tel" id="client-phone" class="mt-1 w-full p-3 border rounded-md" placeholder="(XX) XXXXX-XXXX" required>
+                </div>
+                 <div class="flex gap-4 mt-8">
+                    <button type="button" id="back-to-step1-btn" class="w-1/2 bg-gray-300 text-gray-800 py-3 rounded-lg hover:bg-gray-400 transition">Voltar</button>
+                    <button type="submit" id="finalize-schedule-btn" class="w-1/2 bg-green-500 text-white py-3 rounded-lg font-bold hover:bg-green-600 transition">Finalizar Agendamento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Detalhes do Caixa -->
+    <div id="caixa-details-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white w-full max-w-lg p-6 rounded-xl shadow-lg">
+            <h3 id="caixa-modal-title" class="text-xl font-bold mb-4"></h3>
+            <div id="caixa-modal-content" class="max-h-96 overflow-y-auto divide-y">
+                <!-- Conteúdo dinâmico -->
+            </div>
+            <div class="text-right font-black text-xl mt-4" id="caixa-modal-total"></div>
+            <button id="close-caixa-modal-btn" class="mt-6 w-full bg-pink-500 text-white py-2 rounded-lg font-bold">Fechar</button>
+        </div>
+    </div>
+    
+    <!-- Script Principal da Aplicação -->
+    <script type="module" id="app-logic">
+    // =================================================================================
+    // INICIALIZAÇÃO DE BACKEND (SUPABASE OPCIONAL OU MODO DEMONSTRAÇÃO)
+    // =================================================================================
+    const appConfig = window.APP_CONFIG || {};
+    const SUPABASE_URL = (appConfig.SUPABASE_URL || '').trim();
+    const SUPABASE_ANON_KEY = (appConfig.SUPABASE_ANON_KEY || '').trim();
+    const WHATSAPP_NUMBER = (appConfig.WHATSAPP_NUMBER || '5511999990000').trim();
+    const hasSupabaseConfig = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+    const isDemoMode = !hasSupabaseConfig;
+
+    async function initDataClient() {
+        if (hasSupabaseConfig) {
+            const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm');
+            window.supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        } else {
+            window.supabase = window.createDemoSupabaseClient();
+        }
+    }
+
+    function applyBrandAndModeUI() {
+        if (appConfig.STUDIO_NAME) {
+            const titleEl = document.getElementById('studio-title');
+            if (titleEl) titleEl.textContent = appConfig.STUDIO_NAME;
+        }
+        if (appConfig.STUDIO_TAGLINE) {
+            const taglineEl = document.getElementById('studio-tagline');
+            if (taglineEl) taglineEl.textContent = appConfig.STUDIO_TAGLINE;
+        }
+        if (isDemoMode) {
+            document.getElementById('demo-mode-banner')?.classList.remove('hidden');
+            document.getElementById('demo-login-hint')?.classList.remove('hidden');
+            document.getElementById('admin-demo-badge')?.classList.remove('hidden');
+            document.getElementById('reset-demo-btn')?.classList.remove('hidden');
+        }
+    }
+
+    // =================================================================================
+    // INICIALIZAÇÃO E VARIÁVEIS GLOBAIS
+    // =================================================================================
+    
+    let servicesCache = [];
+    let currentAppointment = {
+        service: null,
+        date: null,
+        time: null
+    };
+    
+    // =================================================================================
+    // FUNÇÕES UTILITÁRIAS
+    // =================================================================================
+    const formatLocalDate = (date = new Date()) => {
+        const d = new Date(date);
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    };
+
+    const showView = (viewId) => {
+        document.getElementById('client-view').classList.add('hidden');
+        document.getElementById('admin-login-view').classList.add('hidden');
+        document.getElementById('admin-panel-view').classList.add('hidden');
+        document.getElementById(viewId).classList.remove('hidden');
+    };
+    
+    const showMessage = (elementId, message, isError = true) => {
+        const el = document.getElementById(elementId);
+        el.textContent = message;
+        el.className = `p-3 rounded-lg mb-4 text-sm ${isError ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}`;
+        el.classList.remove('hidden');
+    };
+    
+    const hideMessage = (elementId) => {
+        document.getElementById(elementId).classList.add('hidden');
+    };
+    
+    const formatDate = (dateString) => {
+        const options = { day: '2-digit', month: 'short', year: 'numeric' };
+        // Adiciona T00:00:00 para evitar problemas de fuso horário na formatação
+        return new Date(dateString + 'T00:00:00').toLocaleDateString('pt-BR', options).replace(/\./g, '');
+    };
+    
+    const formatTime = (timeString) => {
+        return String(timeString || '').substring(0, 5);
+    };
+    
+    const formatCurrency = (value) => {
+        return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value || 0);
+    };
+    
+    // =================================================================================
+    // LÓGICA DA VISTA DO CLIENTE
+    // =================================================================================
+    const clientViewLogic = () => {
+        const openModalBtn = document.getElementById('open-schedule-modal-btn');
+        const goToAdminBtn = document.getElementById('go-to-admin-login-btn');
+        const modal1 = document.getElementById('schedule-modal-step1');
+        const modal2 = document.getElementById('schedule-modal-step2');
+        const serviceSelect = document.getElementById('service-select');
+        const dateSelect = document.getElementById('date-select');
+        const timeSelect = document.getElementById('time-select');
+        const successBanner = document.getElementById('client-success-banner');
+    
+        dateSelect.min = formatLocalDate(new Date());
+        
+        openModalBtn.addEventListener('click', () => {
+            successBanner.classList.add('hidden');
+            modal1.classList.remove('hidden');
+            modal1.classList.add('flex');
+            loadServicesForClient();
+        });
+    
+        goToAdminBtn.addEventListener('click', () => showView('admin-login-view'));
+        
+        document.getElementById('close-modal1-btn').addEventListener('click', () => {
+            modal1.classList.add('hidden');
+            modal1.classList.remove('flex');
+        });
+    
+        document.getElementById('back-to-step1-btn').addEventListener('click', () => {
+            modal2.classList.add('hidden');
+            modal2.classList.remove('flex');
+            modal1.classList.remove('hidden');
+            modal1.classList.add('flex');
+        });
+
+        document.getElementById('close-client-success-btn').addEventListener('click', () => {
+            successBanner.classList.add('hidden');
+        });
+    
+        const loadServicesForClient = async () => {
+            const { data, error } = await window.supabase.from('services').select('*').order('name');
+            if (error) {
+                console.error('Erro ao carregar serviços:', error);
+                serviceSelect.innerHTML = '<option>Erro ao carregar</option>';
+                return;
+            }
+            servicesCache = data;
+            serviceSelect.innerHTML = '<option value="">Selecione um serviço</option>';
+            data.forEach(service => {
+                serviceSelect.innerHTML += `<option value="${service.id}">${service.name} (${service.duration_minutes} min - ${formatCurrency(service.price)})</option>`;
+            });
+        };
+    
+        const loadAvailableTimes = async () => {
+            const serviceId = serviceSelect.value;
+            const selectedDate = dateSelect.value;
+            
+            if (!serviceId || !selectedDate) {
+                timeSelect.innerHTML = '<option>Selecione o serviço e a data</option>';
+                timeSelect.disabled = true;
+                return;
+            }
+    
+            timeSelect.innerHTML = '<option>Verificando horários...</option>';
+            timeSelect.disabled = true;
+    
+            const selectedService = servicesCache.find(s => String(s.id) === String(serviceId));
+            if (!selectedService) return;
+    
+            const slotsNeeded = Math.ceil(selectedService.duration_minutes / 60);
+    
+            try {
+                const { data: availableSlots, error: slotsError } = await window.supabase
+                    .from('slots')
+                    .select('time')
+                    .eq('date', selectedDate)
+                    .eq('status', 'available')
+                    .order('time');
+    
+                if (slotsError) throw slotsError;
+    
+                if (!availableSlots || availableSlots.length === 0) {
+                     timeSelect.innerHTML = '<option>Nenhum horário disponível</option>';
+                     return;
+                }
+               
+                const availableTimes = availableSlots.map(s => s.time);
+                const validStartTimes = [];
+    
+                for (let i = 0; i <= availableTimes.length - slotsNeeded; i++) {
+                    let isSequenceValid = true;
+                    for (let j = 1; j < slotsNeeded; j++) {
+                        const currentTime = new Date(`${selectedDate}T${availableTimes[i+j-1]}`);
+                        const nextTime = new Date(`${selectedDate}T${availableTimes[i+j]}`);
+                        const diffMinutes = (nextTime - currentTime) / (1000 * 60);
+    
+                        if (diffMinutes !== 60) {
+                            isSequenceValid = false;
+                            break;
+                        }
+                    }
+                    if (isSequenceValid) {
+                        validStartTimes.push(availableTimes[i]);
+                    }
+                }
+                
+                if (validStartTimes.length > 0) {
+                    timeSelect.innerHTML = '<option value="">Selecione um horário</option>';
+                    validStartTimes.forEach(time => {
+                        timeSelect.innerHTML += `<option value="${time}">${formatTime(time)}</option>`;
+                    });
+                    timeSelect.disabled = false;
+                } else {
+                    timeSelect.innerHTML = '<option>Nenhum horário para a duração deste serviço.</option>';
+                }
+    
+            } catch (error) {
+                console.error('Erro ao carregar horários:', error);
+                timeSelect.innerHTML = '<option>Erro ao verificar horários</option>';
+            }
+        };
+    
+        serviceSelect.addEventListener('change', loadAvailableTimes);
+        dateSelect.addEventListener('change', loadAvailableTimes);
+    
+        document.getElementById('continue-to-step2-btn').addEventListener('click', () => {
+            hideMessage('step1-message');
+            const serviceId = serviceSelect.value;
+            const date = dateSelect.value;
+            const time = timeSelect.value;
+    
+            if (!serviceId || !date || !time) {
+                showMessage('step1-message', 'Por favor, selecione serviço, data e horário.');
+                return;
+            }
+    
+            const service = servicesCache.find(s => String(s.id) === String(serviceId));
+            currentAppointment = { service, date, time };
+    
+            document.getElementById('summary-service').textContent = service.name;
+            document.getElementById('summary-datetime').textContent = `${formatDate(date)} às ${formatTime(time)}`;
+            
+            modal1.classList.add('hidden');
+            modal1.classList.remove('flex');
+            modal2.classList.remove('hidden');
+            modal2.classList.add('flex');
+        });
+    
+        document.getElementById('confirm-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideMessage('step2-message');
+            const name = document.getElementById('client-name').value.trim();
+            const phone = document.getElementById('client-phone').value.trim();
+    
+            if (!name || !phone) {
+                showMessage('step2-message', 'Nome e telefone são obrigatórios.');
+                return;
+            }
+    
+            const { service, date, time } = currentAppointment;
+            const appointmentData = {
+                service_name: service.name,
+                appointment_date: date,
+                appointment_time: time,
+                client_name: name,
+                client_phone: phone,
+                status: 'Agendado',
+                service_id: service.id,
+                price: service.price,
+            };
+    
+            const btn = document.getElementById('finalize-schedule-btn');
+            btn.disabled = true;
+            btn.textContent = 'Agendando...';
+            
+            try {
+                const { error: appointError } = await window.supabase.from('appointments').insert(appointmentData);
+                if (appointError) throw appointError;
+    
+                const slotsNeeded = Math.ceil(service.duration_minutes / 60);
+                const startTime = new Date(`${date}T${time}`);
+                const slotsToUpdate = [];
+                for (let i = 0; i < slotsNeeded; i++) {
+                    const slotTime = new Date(startTime.getTime() + i * 60 * 60000);
+                    slotsToUpdate.push(slotTime.toTimeString().split(' ')[0]);
+                }
+                
+                await window.supabase
+                    .from('slots')
+                    .update({ status: 'occupied' })
+                    .eq('date', date)
+                    .in('time', slotsToUpdate);
+    
+                const formattedDate = formatDate(date);
+                const message = `Olá, sou ${name} e gostaria de confirmar o meu agendamento para o serviço de ${service.name} no dia ${formattedDate} às ${formatTime(time)}. Meu telefone é ${phone}. Obrigada!`;
+                const whatsappUrl = `https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER}&text=${encodeURIComponent(message)}`;
+                
+                document.getElementById('confirm-form').reset();
+                modal2.classList.add('hidden');
+                modal2.classList.remove('flex');
+
+                document.getElementById('client-success-details').textContent = `${service.name} — ${formattedDate} às ${formatTime(time)}`;
+                document.getElementById('client-whatsapp-btn').href = whatsappUrl;
+                successBanner.classList.remove('hidden');
+    
+            } catch (error) {
+                console.error('Erro ao finalizar agendamento:', error);
+                showMessage('step2-message', 'Ocorreu um erro. Tente novamente ou entre em contato.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Finalizar Agendamento';
+            }
+        });
+    };
+    
+    // =================================================================================
+    // LÓGICA DO PAINEL ADMINISTRATIVO
+    // =================================================================================
+    const adminPanelLogic = () => {
+        document.getElementById('fill-demo-login-btn')?.addEventListener('click', () => {
+            if (window.CAMILA_NAIL_DEMO_CREDENTIALS) {
+                document.getElementById('username').value = window.CAMILA_NAIL_DEMO_CREDENTIALS.username;
+                document.getElementById('password').value = window.CAMILA_NAIL_DEMO_CREDENTIALS.password;
+            }
+        });
+
+        // --- Lógica de Login ---
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideMessage('login-error-message');
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value;
+
+            const expectedUser = (appConfig.ADMIN_USERNAME || 'admin').trim();
+            const authEmail = (appConfig.ADMIN_EMAIL || 'admin@camilanail.demo').trim();
+
+            if (isDemoMode) {
+                const { error } = await window.supabase.auth.signInWithPassword({
+                    email: user,
+                    password: pass
+                });
+                if (error) {
+                    showMessage('login-error-message', 'Usuário ou senha inválidos. No modo demo use: admin / demo1234.');
+                    return;
+                }
+            } else {
+                if (user !== expectedUser) {
+                    showMessage('login-error-message', 'Usuário inválido.');
+                    return;
+                }
+                const { error } = await window.supabase.auth.signInWithPassword({
+                    email: authEmail,
+                    password: pass
+                });
+                if (error) {
+                    showMessage('login-error-message', 'Falha na autenticação: ' + error.message);
+                    return;
+                }
+            }
+
+            showView('admin-panel-view');
+            document.getElementById('login-form').reset();
+            loadAdminDashboard();
+        });
+    
+        document.getElementById('back-to-client-view-btn').addEventListener('click', () => showView('client-view'));
+    
+        // --- Lógica do Painel Principal ---
+        const loadAdminDashboard = () => {
+            showTodaysAppointmentsAlert();
+            switchTab('services');
+        };
+    
+        // Logout
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            const { error } = await window.supabase.auth.signOut();
+            if (error) {
+                console.error('Erro ao fazer logout:', error);
+            }
+            showView('client-view');
+        });
+    
+        const showTodaysAppointmentsAlert = async () => {
+            const alertBox = document.getElementById('todays-appointments-alert');
+            const listEl = document.getElementById('todays-appointments-list');
+            const today = formatLocalDate(new Date());
+    
+            const { data, error } = await window.supabase
+                .from('appointments')
+                .select('*')
+                .eq('appointment_date', today)
+                .eq('status', 'Agendado')
+                .order('appointment_time');
+    
+            if (error || !data || data.length === 0) {
+                listEl.innerHTML = '<li>Nenhum cliente agendado para hoje!</li>';
+            } else {
+                listEl.innerHTML = data.map(app => 
+                    `<li><strong>${formatTime(app.appointment_time)}</strong> - ${app.service_name} (${app.client_name})</li>`
+                ).join('');
+            }
+            alertBox.classList.remove('hidden');
+        };
+        document.getElementById('close-alert-btn').addEventListener('click', () => {
+            document.getElementById('todays-appointments-alert').classList.add('hidden');
+        });
+    
+        const adminTabs = document.getElementById('admin-tabs');
+        adminTabs.addEventListener('click', (e) => {
+            if (e.target.matches('.admin-tab')) {
+                const tabName = e.target.dataset.tab;
+                switchTab(tabName);
+            }
+        });
+        
+        const switchTab = (tabName) => {
+            adminTabs.querySelectorAll('.admin-tab').forEach(tab => {
+                tab.classList.toggle('border-pink-500', tab.dataset.tab === tabName);
+                tab.classList.toggle('text-pink-600', tab.dataset.tab === tabName);
+                tab.classList.toggle('border-transparent', tab.dataset.tab !== tabName);
+                tab.classList.toggle('text-gray-500', tab.dataset.tab !== tabName);
+            });
+            
+            document.querySelectorAll('.admin-tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.getElementById(`${tabName}-tab-content`).classList.remove('hidden');
+    
+            if (tabName === 'services') loadServicesForAdmin();
+            if (tabName === 'agenda') loadAdminAgenda();
+            if (tabName === 'caixa') loadCaixa();
+        };
+    
+        // --- Aba Serviços (CRUD) ---
+        const serviceForm = document.getElementById('service-form');
+        const serviceTableBody = document.getElementById('services-table-body');
+    
+        const loadServicesForAdmin = async () => {
+            const { data, error } = await window.supabase.from('services').select('*').order('name');
+            if (error) { console.error(error); return; }
+            servicesCache = data;
+            serviceTableBody.innerHTML = data.map(s => `
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${s.id.substring(0, 8)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${s.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${s.duration_minutes} min</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${formatCurrency(s.price)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                        <button data-id="${s.id}" class="edit-service-btn text-indigo-600 hover:text-indigo-900">Editar</button>
+                        <button data-id="${s.id}" class="delete-service-btn text-red-600 hover:text-red-900">Excluir</button>
+                    </td>
+                </tr>
+            `).join('');
+        };
+    
+        serviceForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const serviceData = {
+                name: document.getElementById('service-name').value,
+                duration_minutes: parseInt(document.getElementById('service-duration').value),
+                price: parseFloat(document.getElementById('service-price').value),
+            };
+            const id = document.getElementById('service-id').value;
+            const { error } = id 
+                ? await window.supabase.from('services').update(serviceData).eq('id', id)
+                : await window.supabase.from('services').insert(serviceData);
+    
+            if (error) alert('Erro ao salvar serviço: ' + error.message);
+            else {
+                resetServiceForm();
+                loadServicesForAdmin();
+            }
+        });
+    
+        serviceTableBody.addEventListener('click', async (e) => {
+            const id = e.target.dataset.id;
+            if (e.target.classList.contains('edit-service-btn')) {
+                const service = servicesCache.find(s => String(s.id) === String(id));
+                if (service) {
+                    document.getElementById('service-form-title').textContent = 'Editar Serviço';
+                    document.getElementById('service-id').value = service.id;
+                    document.getElementById('service-name').value = service.name;
+                    document.getElementById('service-duration').value = service.duration_minutes;
+                    document.getElementById('service-price').value = service.price;
+                    document.getElementById('cancel-edit-btn').classList.remove('hidden');
+                }
+            }
+            if (e.target.classList.contains('delete-service-btn')) {
+                if (confirm('Tem certeza que deseja excluir este serviço?')) {
+                    const { error } = await window.supabase.from('services').delete().eq('id', id);
+                    if (error) alert('Erro ao excluir: ' + error.message);
+                    else loadServicesForAdmin();
+                }
+            }
+        });
+    
+        document.getElementById('cancel-edit-btn').addEventListener('click', resetServiceForm);
+    
+        function resetServiceForm() {
+            document.getElementById('service-form-title').textContent = 'Adicionar Novo Serviço';
+            serviceForm.reset();
+            document.getElementById('service-id').value = '';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+        }
+    
+        // --- Aba Agenda ---
+        const appointmentsTableBody = document.getElementById('appointments-table-body');
+        const availabilityDateInput = document.getElementById('availability-date');
+        
+        const loadAdminAgenda = async () => {
+            const { data, error } = await window.supabase.from('appointments').select('*, services(id, name)').order('appointment_date', { ascending: false }).order('appointment_time');
+            if (error) { console.error(error); return; }
+            
+            appointmentsTableBody.innerHTML = data.map(app => {
+                let statusClass = 'bg-blue-100 text-blue-800';
+                if (app.status === 'Concluído') statusClass = 'bg-green-100 text-green-800';
+                if (app.status === 'Cancelado') statusClass = 'bg-red-100 text-red-800';
+                
+                return `
+                    <tr>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${app.service_name}</td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">${formatDate(app.appointment_date)} ${formatTime(app.appointment_time)}</td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">${app.client_name}</td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">${app.client_phone}</td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusClass}">${app.status}</span></td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                            ${app.status === 'Agendado' ? `
+                                <button data-id="${app.id}" class="conclude-appointment-btn text-green-600 hover:text-green-900">Concluir</button>
+                                <button data-id="${app.id}" class="cancel-appointment-btn text-red-600 hover:text-red-900">Cancelar</button>
+                            ` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+    
+            availabilityDateInput.value = formatLocalDate(new Date());
+            loadSlotsForDate();
+        };
+    
+        appointmentsTableBody.addEventListener('click', async (e) => {
+            const id = e.target.dataset.id;
+            let newStatus = '';
+            if (e.target.classList.contains('conclude-appointment-btn')) newStatus = 'Concluído';
+            if (e.target.classList.contains('cancel-appointment-btn')) newStatus = 'Cancelado';
+            
+            if (id && newStatus) {
+                const { error } = await window.supabase.from('appointments').update({ status: newStatus }).eq('id', id);
+                if (error) alert('Erro ao atualizar status: ' + error.message);
+                else {
+                    if (newStatus === 'Cancelado') await freeUpSlotsForAppointment(id);
+                    loadAdminAgenda();
+                }
+            }
+        });
+    
+        // CORRIGIDO: Função para liberar slots
+        async function freeUpSlotsForAppointment(appointmentId) {
+            const { data: appData, error } = await window.supabase
+                .from('appointments')
+                .select('appointment_date, appointment_time, services(duration_minutes)')
+                .eq('id', appointmentId)
+                .single();
+    
+            if (error || !appData || !appData.services) {
+                console.error("Erro ao buscar dados para liberar slots:", error);
+                return;
+            }
+    
+            const duration = appData.services.duration_minutes;
+            const slotsNeeded = Math.ceil(duration / 60);
+            const startTime = new Date(`${appData.appointment_date}T${appData.appointment_time}`);
+            const slotsToFree = [];
+            for (let i = 0; i < slotsNeeded; i++) {
+                const slotTime = new Date(startTime.getTime() + i * 60 * 60000);
+                slotsToFree.push(slotTime.toTimeString().split(' ')[0]);
+            }
+            
+            const { error: updateError } = await window.supabase
+                .from('slots')
+                .update({ status: 'available' })
+                .eq('date', appData.appointment_date)
+                .in('time', slotsToFree);
+
+            if(updateError) console.error("Erro ao reabrir slots:", updateError);
+        }
+        
+        availabilityDateInput.addEventListener('change', loadSlotsForDate);
+    
+        async function loadSlotsForDate() {
+            const date = availabilityDateInput.value;
+            const container = document.getElementById('slots-for-date-container');
+            if (!date) { container.innerHTML = ''; return; }
+    
+            const { data, error } = await window.supabase.from('slots').select('*').eq('date', date).order('time');
+            if (error) { console.error(error); return; }
+    
+            if (data.length === 0) {
+                container.innerHTML = `<p class="text-gray-500 mt-4">Nenhum horário definido para ${formatDate(date)}.</p>`;
+            } else {
+                container.innerHTML = `
+                    <h4 class="font-bold mb-2 mt-4">Horários para ${formatDate(date)}</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
+                        ${data.map(slot => `
+                            <div class="p-2 rounded-md flex justify-between items-center text-center ${slot.status === 'available' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                                <span class="text-sm font-mono font-semibold">${formatTime(slot.time)}</span>
+                                <button data-date="${slot.date}" data-time="${slot.time}" class="remove-slot-btn text-red-700 font-bold hover:text-red-500">&times;</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+        }
+        
+        document.getElementById('generate-default-slots-btn').addEventListener('click', async () => {
+            const date = availabilityDateInput.value;
+            if (!date) { alert('Por favor, selecione uma data primeiro.'); return; }
+            if (!confirm(`Deseja gerar horários padrão (09:00 - 18:00) para o dia ${formatDate(date)}?\nIsto não irá sobrepor horários já existentes.`)) return;
+
+            const slotsToInsert = [];
+            for(let hour = 9; hour <= 18; hour++) {
+                slotsToInsert.push({
+                    date: date,
+                    time: `${hour.toString().padStart(2, '0')}:00:00`,
+                    status: 'available'
+                });
+            }
+
+            const { error } = await window.supabase.from('slots').upsert(slotsToInsert);
+            if(error) alert('Erro ao gerar horários: ' + error.message);
+            else {
+                alert('Horários padrão gerados com sucesso!');
+                loadSlotsForDate();
+            }
+        });
+
+        document.getElementById('add-slot-btn').addEventListener('click', async () => {
+            const date = availabilityDateInput.value;
+            const rawTime = document.getElementById('new-time-slot').value;
+            if (!date || !rawTime) { alert('Selecione data e hora.'); return; }
+            const time = rawTime.length === 5 ? `${rawTime}:00` : rawTime;
+            const { error } = await window.supabase.from('slots').insert({ date, time, status: 'available' });
+            if(error) alert('Erro ao adicionar horário. Talvez já exista. ' + error.message);
+            else loadSlotsForDate();
+        });
+    
+        document.getElementById('close-day-btn').addEventListener('click', async () => {
+            const date = availabilityDateInput.value;
+            if (!date || !confirm(`Tem certeza que deseja apagar TODOS os horários do dia ${formatDate(date)}?`)) return;
+            
+            const { error } = await window.supabase.from('slots').delete().eq('date', date);
+            if(error) alert('Erro ao fechar o dia: ' + error.message);
+            else loadSlotsForDate();
+        });
+    
+        document.getElementById('slots-for-date-container').addEventListener('click', async (e) => {
+            if(e.target.classList.contains('remove-slot-btn')) {
+                const date = e.target.dataset.date;
+                const time = e.target.dataset.time;
+                if (confirm(`Remover o horário das ${formatTime(time)} do dia ${formatDate(date)}?`)) {
+                    const { error } = await window.supabase.from('slots').delete().match({ date, time });
+                    if (error) alert('Erro ao remover: ' + error.message);
+                    else loadSlotsForDate();
+                }
+            }
+        });
+    
+        // --- Aba Caixa (CORRIGIDO) ---
+        const loadCaixa = async () => {
+            const { data: completed, error } = await window.supabase
+                .from('appointments')
+                .select('price, appointment_date, service_name, client_name')
+                .eq('status', 'Concluído');
+            
+            if(error) { console.error("Erro ao carregar caixa:", error); return; }
+    
+            const now = new Date();
+            const today = formatLocalDate(now);
+    
+            const weekStart = new Date(now);
+            const dayOfWeek = weekStart.getDay();
+            const diff = weekStart.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
+            weekStart.setDate(diff);
+            const startOfWeek = formatLocalDate(weekStart);
+    
+            const startOfMonth = formatLocalDate(new Date(now.getFullYear(), now.getMonth(), 1));
+    
+            const dayData = completed.filter(a => a.appointment_date === today);
+            const weekData = completed.filter(a => a.appointment_date >= startOfWeek);
+            const monthData = completed.filter(a => a.appointment_date >= startOfMonth);
+    
+            updateCaixaCard('dia', dayData);
+            updateCaixaCard('semana', weekData);
+            updateCaixaCard('mes', monthData);
+        };
+    
+        const updateCaixaCard = (period, data) => {
+            const total = data.reduce((sum, item) => sum + (item.price || 0), 0);
+            const count = data.length;
+            document.getElementById(`caixa-${period}-total`).textContent = formatCurrency(total);
+            document.getElementById(`caixa-${period}-count`).textContent = `${count} serviço${count !== 1 ? 's' : ''}`;
+            document.getElementById(`caixa-${period}-card`).onclick = () => showCaixaDetails(period, data);
+        };
+        
+        const showCaixaDetails = (period, data) => {
+            const modal = document.getElementById('caixa-details-modal');
+            const titleEl = document.getElementById('caixa-modal-title');
+            const contentEl = document.getElementById('caixa-modal-content');
+            const totalEl = document.getElementById('caixa-modal-total');
+    
+            const periodName = { dia: 'do Dia', semana: 'da Semana', mes: 'do Mês' };
+            titleEl.textContent = `Serviços Concluídos (${periodName[period]})`;
+    
+            contentEl.innerHTML = data.length === 0 
+                ? `<p class="p-4 text-center text-gray-500">Nenhum serviço concluído neste período.</p>`
+                : data.map(item => `
+                    <div class="p-3 flex justify-between items-center">
+                        <div>
+                            <p class="font-semibold">${item.service_name}</p>
+                            <p class="text-sm text-gray-600">Cliente: ${item.client_name}</p>
+                        </div>
+                        <div class="font-bold text-green-600">${formatCurrency(item.price || 0)}</div>
+                    </div>
+                `).join('');
+    
+            const total = data.reduce((sum, item) => sum + (item.price || 0), 0);
+            totalEl.textContent = `Total: ${formatCurrency(total)}`;
+    
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+        
+        document.getElementById('close-caixa-modal-btn').addEventListener('click', () => {
+            document.getElementById('caixa-details-modal').classList.add('hidden');
+            document.getElementById('caixa-details-modal').classList.remove('flex');
+        });
+
+        document.getElementById('reset-demo-btn')?.addEventListener('click', () => {
+            if (confirm('Deseja restaurar os serviços, horários e agendamentos fictícios iniciais?')) {
+                window.resetCamilaNailDemoData();
+                loadAdminDashboard();
+            }
+        });
+    };
+    
+    // =================================================================================
+    // PONTO DE ENTRADA DA APLICAÇÃO
+    // =================================================================================
+    document.addEventListener('DOMContentLoaded', async () => {
+        await initDataClient();
+        applyBrandAndModeUI();
+        clientViewLogic();
+        adminPanelLogic();
+        showView('client-view');
+    });
+    </script>
+
+</body>
+</html>

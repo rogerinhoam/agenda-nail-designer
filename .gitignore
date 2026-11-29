@@ -1,0 +1,14 @@
+# Configurações locais com credenciais reais
+config.js
+.env
+.env.local
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Dependências caso sejam instaladas localmente
+node_modules/
